@@ -480,8 +480,8 @@ export default function ImportPage() {
           style={{ marginBottom: 16 }}
         >
           <Radio.Button value="file">文件 / 截图导入</Radio.Button>
-          <Radio.Button value="ALIPAY">支付宝账单（API）</Radio.Button>
-          <Radio.Button value="WECHAT">微信账单（API）</Radio.Button>
+          <Radio.Button value="ALIPAY">支付宝账单</Radio.Button>
+          <Radio.Button value="WECHAT">微信账单</Radio.Button>
         </Radio.Group>
 
         <Row gutter={[24, 16]}>
@@ -517,13 +517,13 @@ export default function ImportPage() {
                   <Space>
                     <ApiOutlined />
                     <Typography.Text strong>
-                      从{importMode === 'ALIPAY' ? '支付宝' : '微信'}账单接口拉取
+                      拉取{importMode === 'ALIPAY' ? '支付宝' : '微信'}账单
                     </Typography.Text>
                   </Space>
                   <Typography.Text type="secondary" style={{ fontSize: 12 }}>
                     {importMode === 'ALIPAY'
-                      ? '对接支付宝开放平台沙箱，未配置密钥时自动使用模拟账单数据。'
-                      : '微信支付商户号需企业资质，当前为模拟账单数据。'}
+                      ? '线上演示环境走支付宝沙箱 / 模拟通道；答辩真机开启本地扫码通道后可真人扫码采集真实账单。'
+                      : '微信支付商户号需企业资质，当前为模拟账单数据；建议从微信导出 CSV 后走文件导入。'}
                   </Typography.Text>
                   <Typography.Text type="secondary" style={{ fontSize: 12 }}>
                     拉取的账单将走与文件导入一致的「解析 → 分类 → 校对 → 反哺」闭环。
