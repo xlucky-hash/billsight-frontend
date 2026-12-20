@@ -41,7 +41,6 @@ export default function LoginPage() {
         <Form<LoginParams>
           layout="vertical"
           size="large"
-          initialValues={{ username: 'admin', password: '123456' }}
           onFinish={handleFinish}
         >
           <Form.Item
@@ -68,9 +67,6 @@ export default function LoginPage() {
             </Button>
           </Form.Item>
         </Form>
-        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-          演示账号：admin / 123456（Mock 模式下固定 token）
-        </Typography.Text>
       </Card>
     </div>
   );

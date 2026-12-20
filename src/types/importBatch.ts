@@ -1,4 +1,4 @@
-export type SourceType = 'OCR' | 'CSV' | 'EXCEL';
+export type SourceType = 'OCR' | 'CSV' | 'EXCEL' | 'ALIPAY' | 'WECHAT';
 
 export type BatchStatus = 'PARSING' | 'PENDING_REVIEW' | 'CONFIRMED' | 'FAILED';
 
@@ -9,7 +9,7 @@ export interface ImportBatch {
   status: BatchStatus;
   totalCount?: number;
   successCount?: number;
-  failReason?: string | null;
+  errorMsg?: string | null;
   createdAt: string;
 }
 
@@ -18,21 +18,24 @@ export interface BatchDetail {
   batchId: string;
   status: BatchStatus;
   totalCount?: number;
-  failReason?: string | null;
+  duplicateCount?: number;
+  errorMsg?: string | null;
 }
 
 /** 5.3 待校对记录 */
 export interface ImportRecord {
-  txnId: number;
+  id: number;
   txnTime: string;
   amount: number;
-  counterparty: string;
+  counterpartyEnc: string;
   summary: string;
   systemCategoryId: number | null;
   systemCategoryName: string;
   classifySource: 'RULE' | 'NB' | 'LLM';
   confidence: number;
   status: 'PENDING_REVIEW';
+  /** 低置信度时的 Top3 候选分类（归一化概率 0~1） */
+  candidates?: Array<{ category: string; probability: number }>;
 }
 
 /** 5.5 批次列表查询 */
@@ -53,4 +56,5 @@ export interface ConfirmResult {
   confirmed: number;
   corrected: number;
   rulesUpdated: number;
+  duplicateCount?: number;
 }

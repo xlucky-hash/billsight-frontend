@@ -137,7 +137,7 @@ function buildTransaction(
     txnTime,
     amount: template.amount,
     direction: template.direction,
-    counterparty: template.counterparty,
+    counterpartyEnc: template.counterparty,
     summary: template.summary,
     confidence,
     classifySource,
@@ -182,17 +182,17 @@ export const transactions: Transaction[] = (() => {
 /** 待校对记录示例（ImportRecord 结构） */
 export function createReviewItems(startId = 50000): ImportRecord[] {
   const templates = [
-    { counterparty: '肯德基', summary: '早餐', categoryId: 101, amount: 22.5, confidence: 0.45, source: 'NB' as const },
-    { counterparty: '哈啰单车', summary: '骑行', categoryId: 102, amount: 3.5, confidence: 0.58, source: 'NB' as const },
-    { counterparty: '淘宝', summary: '家电配件', categoryId: 103, amount: 128, confidence: 0.92, source: 'RULE' as const },
-    { counterparty: '链家', summary: '物业费', categoryId: 104, amount: 420, confidence: 0.37, source: 'LLM' as const },
-    { counterparty: '网易云音乐', summary: '会员订阅', categoryId: 105, amount: 15, confidence: 0.66, source: 'NB' as const },
-    { counterparty: '社区医院', summary: '门诊挂号', categoryId: 106, amount: 30, confidence: 0.74, source: 'RULE' as const },
-    { counterparty: '未知商户 A', summary: '扫码付款', categoryId: null, amount: 88.8, confidence: 0.32, source: 'LLM' as const },
-    { counterparty: '百果园', summary: '水果', categoryId: 101, amount: 46.9, confidence: 0.81, source: 'RULE' as const },
+    { counterpartyEnc: '肯德基', summary: '早餐', categoryId: 101, amount: 22.5, confidence: 0.45, source: 'NB' as const },
+    { counterpartyEnc: '哈啰单车', summary: '骑行', categoryId: 102, amount: 3.5, confidence: 0.58, source: 'NB' as const },
+    { counterpartyEnc: '淘宝', summary: '家电配件', categoryId: 103, amount: 128, confidence: 0.92, source: 'RULE' as const },
+    { counterpartyEnc: '链家', summary: '物业费', categoryId: 104, amount: 420, confidence: 0.37, source: 'LLM' as const },
+    { counterpartyEnc: '网易云音乐', summary: '会员订阅', categoryId: 105, amount: 15, confidence: 0.66, source: 'NB' as const },
+    { counterpartyEnc: '社区医院', summary: '门诊挂号', categoryId: 106, amount: 30, confidence: 0.74, source: 'RULE' as const },
+    { counterpartyEnc: '未知商户 A', summary: '扫码付款', categoryId: null, amount: 88.8, confidence: 0.32, source: 'LLM' as const },
+    { counterpartyEnc: '百果园', summary: '水果', categoryId: 101, amount: 46.9, confidence: 0.81, source: 'RULE' as const },
   ];
   return templates.map((template, index) => ({
-    txnId: startId + index,
+    id: startId + index,
     txnTime: dayjs()
       .subtract(index, 'day')
       .hour(9 + index)
@@ -200,7 +200,7 @@ export function createReviewItems(startId = 50000): ImportRecord[] {
       .second(0)
       .format('YYYY-MM-DDTHH:mm:ss'),
     amount: template.amount,
-    counterparty: template.counterparty,
+    counterpartyEnc: template.counterpartyEnc,
     summary: template.summary,
     systemCategoryId: template.categoryId,
     systemCategoryName: template.categoryId ? CATEGORY_NAME_MAP[template.categoryId] : '未分类',
@@ -223,7 +223,7 @@ export let batches: BatchStore[] = [
     status: 'FAILED',
     totalCount: 0,
     successCount: 0,
-    failReason: '文件解析失败：第 12 行缺少交易金额列',
+    errorMsg: '文件解析失败：第 12 行缺少交易金额列',
     createdAt: '2026-10-20T09:05:00',
     accountId: 1,
     objectKey: '1/202610/mock-expired.xls',
@@ -234,7 +234,7 @@ export let batches: BatchStore[] = [
     status: 'CONFIRMED',
     totalCount: 18,
     successCount: 18,
-    failReason: null,
+    errorMsg: null,
     createdAt: '2026-10-02T10:12:00',
     accountId: 1,
     objectKey: '1/202610/bank-september.csv',
@@ -245,7 +245,7 @@ export let batches: BatchStore[] = [
     status: 'PENDING_REVIEW',
     totalCount: 8,
     successCount: 8,
-    failReason: null,
+    errorMsg: null,
     createdAt: '2026-10-15T21:30:00',
     accountId: 2,
     objectKey: '1/202610/alipay.png',
@@ -256,7 +256,7 @@ export let batches: BatchStore[] = [
     status: 'PARSING',
     totalCount: 0,
     successCount: 0,
-    failReason: null,
+    errorMsg: null,
     createdAt: '2026-11-01T08:40:00',
     accountId: 3,
     objectKey: '1/202611/wechat.csv',

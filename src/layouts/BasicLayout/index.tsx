@@ -1,6 +1,7 @@
 import {
   BarChartOutlined,
   BankOutlined,
+  BulbOutlined,
   CloudUploadOutlined,
   DashboardOutlined,
   LogoutOutlined,
@@ -22,6 +23,7 @@ const MENU_ITEMS = [
   { key: '/reports', icon: <BarChartOutlined />, label: '财务报表' },
   { key: '/accounts', icon: <BankOutlined />, label: '账户管理' },
   { key: '/rules', icon: <SafetyCertificateOutlined />, label: '规则与修正' },
+  { key: '/engine', icon: <BulbOutlined />, label: '智能引擎' },
 ];
 
 export default function BasicLayout() {

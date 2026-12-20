@@ -27,3 +27,13 @@ export interface ReportQuery {
   month: number;
   accountId?: number;
 }
+
+/** 8.3 智能建议 */
+export interface Insight {
+  type: 'CATEGORY_SPIKE' | 'MERCHANT' | 'BALANCE_NEGATIVE' | 'INCOME_DROP' | 'NONE';
+  title: string;
+  detail: string;
+  level: 'warning' | 'danger' | 'info';
+  categoryName?: string;
+  categoryId?: number;
+}

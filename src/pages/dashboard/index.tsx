@@ -36,9 +36,9 @@ const recentColumns: ColumnsType<Transaction> = [
     render: (value: string) => formatDateTime(value),
   },
   {
-    title: '对方 / 摘要',
-    dataIndex: 'counterparty',
-    render: (_value: string, record) => record.counterparty || record.summary || '-',
+    title: '商品说明 / 对方',
+    dataIndex: 'summary',
+    render: (_value: string, record) => record.summary || record.counterpartyEnc || '-',
   },
   {
     title: '分类',

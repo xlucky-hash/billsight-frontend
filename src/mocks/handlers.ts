@@ -79,7 +79,7 @@ function toBatchDetail(batch: BatchStore): BatchDetail {
     batchId: batch.batchId,
     status: batch.status,
     totalCount: batch.totalCount,
-    failReason: batch.failReason ?? undefined,
+    errorMsg: batch.errorMsg ?? undefined,
   };
 }
 
@@ -91,7 +91,7 @@ function toBatchRow(batch: BatchStore): ImportBatch {
     status: batch.status,
     totalCount: batch.totalCount,
     successCount: batch.successCount,
-    failReason: batch.failReason ?? undefined,
+    errorMsg: batch.errorMsg ?? undefined,
     createdAt: batch.createdAt,
   };
 }
@@ -183,7 +183,7 @@ export const handlers = [
       status: 'PARSING',
       totalCount: 0,
       successCount: 0,
-      failReason: null,
+      errorMsg: null,
       createdAt: dayjs().format('YYYY-MM-DDTHH:mm:ss'),
       accountId,
       objectKey: `${MOCK_USER.id}/${dayjs().format('YYYYMM')}/${Date.now()}-${file.name}`,
@@ -299,14 +299,14 @@ export const handlers = [
     const account = accounts.find((item) => item.id === batch.accountId) ?? accounts[0];
 
     items.forEach((item) => {
-      const corrected = correctionMap.has(item.txnId);
-      const categoryId = correctionMap.get(item.txnId) ?? item.systemCategoryId;
+      const corrected = correctionMap.has(item.id);
+      const categoryId = correctionMap.get(item.id) ?? item.systemCategoryId;
       const categoryName = categoryId ? CATEGORY_NAME_MAP[categoryId] ?? '未分类' : '未分类';
       if (corrected) {
         corrections.unshift({
           id: nextCorrectionSeq(),
-          txnId: item.txnId,
-          feature: item.counterparty,
+          txnId: item.id,
+          feature: item.counterpartyEnc,
           fromCategoryName: item.systemCategoryName,
           toCategoryName: categoryName,
           fromSource: item.classifySource,
@@ -314,7 +314,7 @@ export const handlers = [
         });
       }
       transactions.unshift({
-        id: item.txnId,
+        id: item.id,
         batchId: batch.batchId,
         accountId: account.id,
         accountName: account.name,
@@ -323,7 +323,7 @@ export const handlers = [
         txnTime: item.txnTime,
         amount: item.amount,
         direction: 'EXPENSE',
-        counterparty: item.counterparty,
+        counterpartyEnc: item.counterpartyEnc,
         summary: item.summary,
         confidence: 1,
         classifySource: corrected ? 'MANUAL' : item.classifySource,
@@ -333,7 +333,7 @@ export const handlers = [
     batch.status = 'CONFIRMED';
     batch.successCount = items.length;
     batch.totalCount = items.length;
-    batch.failReason = null;
+    batch.errorMsg = null;
     setBatches([...batches]);
     setCorrections([...corrections]);
 
@@ -371,7 +371,7 @@ export const handlers = [
     const batch = batches.find((item) => item.batchId === batchId);
     if (!batch) return fail('批次不存在', 404);
     batch.status = 'PARSING';
-    batch.failReason = null;
+    batch.errorMsg = null;
     batch.totalCount = 0;
     batch.successCount = 0;
     pollCounts[batchId] = 0;
@@ -418,7 +418,7 @@ export const handlers = [
     if (query.keyword) {
       const keyword = query.keyword.toLowerCase();
       list = list.filter((item) =>
-        [item.counterparty, item.summary, item.categoryName, item.accountName]
+        [item.counterpartyEnc, item.summary, item.categoryName, item.accountName]
           .filter(Boolean)
           .some((field) => field!.toLowerCase().includes(keyword)),
       );
@@ -455,14 +455,14 @@ export const handlers = [
     corrections.unshift({
       id: nextCorrectionSeq(),
       txnId: target.id,
-      feature: target.counterparty,
+      feature: target.counterpartyEnc,
       fromCategoryName,
       toCategoryName: target.categoryName,
       fromSource,
       createdAt: dayjs().format('YYYY-MM-DDTHH:mm:ss'),
     });
     setCorrections([...corrections]);
-    const ruleUpdated = Boolean(target.counterparty);
+    const ruleUpdated = Boolean(target.counterpartyEnc);
     return ok({ txnId: target.id, categoryId: target.categoryId, ruleUpdated }, '交易分类已更新');
   }),
 
@@ -551,7 +551,7 @@ export const handlers = [
       ...list.map((item) => [
         item.txnTime,
         item.accountName ?? '',
-        item.counterparty ?? '',
+        item.counterpartyEnc ?? '',
         item.summary ?? '',
         item.categoryName ?? '未分类',
         item.direction === 'INCOME' ? '收入' : '支出',

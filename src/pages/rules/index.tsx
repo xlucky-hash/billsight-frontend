@@ -4,7 +4,7 @@ import type { ColumnsType } from 'antd/es/table';
 import { useEffect, useMemo, useState } from 'react';
 import { deleteRule, listCorrections, listRules } from '@/api/rules';
 import type { Correction, Rule } from '@/types/rule';
-import { CLASSIFY_SOURCE_META } from '@/utils/constants';
+import { classifySourceMeta } from '@/utils/constants';
 import { formatDateTime } from '@/utils/format';
 
 const ruleColumns: ColumnsType<Rule> = [
@@ -38,7 +38,7 @@ const correctionColumns: ColumnsType<Correction> = [
     dataIndex: 'fromSource',
     width: 110,
     render: (value: Correction['fromSource']) => (
-      <Tag color={CLASSIFY_SOURCE_META[value].color}>{CLASSIFY_SOURCE_META[value].label}</Tag>
+      <Tag color={classifySourceMeta(value).color}>{classifySourceMeta(value).label}</Tag>
     ),
   },
   {

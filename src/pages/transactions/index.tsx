@@ -16,6 +16,7 @@ import {
 import type { ColumnsType } from 'antd/es/table';
 import type { Dayjs } from 'dayjs';
 import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { getTransactionDetail, listTransactions, updateTransactionCategory } from '@/api/transactions';
 import AccountSelect from '@/components/AccountSelect';
 import AmountText from '@/components/AmountText';
@@ -23,7 +24,7 @@ import CategoryTreeSelect from '@/components/CategoryTreeSelect';
 import DirectionSelect from '@/components/DirectionSelect';
 import type { Transaction } from '@/types/transaction';
 import type { Direction } from '@/types/transaction';
-import { CLASSIFY_SOURCE_META, DIRECTION_META } from '@/utils/constants';
+import { classifySourceMeta, directionMeta } from '@/utils/constants';
 import { formatDateTime, formatPercent } from '@/utils/format';
 
 interface FilterState {
@@ -43,9 +44,17 @@ const EMPTY_FILTERS: FilterState = {
 };
 
 export default function TransactionsPage() {
-  const [filters, setFilters] = useState<FilterState>(EMPTY_FILTERS);
+  const [searchParams] = useSearchParams();
+  const initialCategoryId = searchParams.get('categoryId')
+    ? Number(searchParams.get('categoryId'))
+    : undefined;
+  const [filters, setFilters] = useState<FilterState>({
+    ...EMPTY_FILTERS,
+    categoryId: initialCategoryId,
+  });
   const [query, setQuery] = useState<FilterState & { page: number; pageSize: number }>({
     ...EMPTY_FILTERS,
+    categoryId: initialCategoryId,
     page: 1,
     pageSize: 10,
   });
@@ -149,14 +158,14 @@ export default function TransactionsPage() {
       render: (value: string) => value || '-',
     },
     {
-      title: '对方 / 摘要',
-      dataIndex: 'counterparty',
+      title: '商品说明 / 对方',
+      dataIndex: 'summary',
       render: (_value: string, record) => (
         <div>
-          <div>{record.counterparty || '-'}</div>
-          {record.summary ? (
+          <div>{record.summary || record.counterpartyEnc || '-'}</div>
+          {record.summary && record.counterpartyEnc ? (
             <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-              {record.summary}
+              {record.counterpartyEnc}
             </Typography.Text>
           ) : null}
         </div>
@@ -186,7 +195,7 @@ export default function TransactionsPage() {
       dataIndex: 'direction',
       width: 80,
       render: (value: Direction) => (
-        <Tag color={DIRECTION_META[value].color}>{DIRECTION_META[value].label}</Tag>
+        <Tag color={directionMeta(value).color}>{directionMeta(value).label}</Tag>
       ),
     },
     {
@@ -203,7 +212,7 @@ export default function TransactionsPage() {
       dataIndex: 'classifySource',
       width: 110,
       render: (value: Transaction['classifySource']) => (
-        <Tag color={CLASSIFY_SOURCE_META[value].color}>{CLASSIFY_SOURCE_META[value].label}</Tag>
+        <Tag color={classifySourceMeta(value).color}>{classifySourceMeta(value).label}</Tag>
       ),
     },
     {
@@ -339,19 +348,19 @@ export default function TransactionsPage() {
           <Descriptions bordered column={1} size="small">
             <Descriptions.Item label="交易时间">{formatDateTime(detail.txnTime)}</Descriptions.Item>
             <Descriptions.Item label="账户">{detail.accountName || '-'}</Descriptions.Item>
-            <Descriptions.Item label="对方">{detail.counterparty || '-'}</Descriptions.Item>
-            <Descriptions.Item label="摘要">{detail.summary || '-'}</Descriptions.Item>
+            <Descriptions.Item label="商品说明">{detail.summary || '-'}</Descriptions.Item>
+            <Descriptions.Item label="交易对方">{detail.counterpartyEnc || '-'}</Descriptions.Item>
             <Descriptions.Item label="分类">{detail.categoryName || '未分类'}</Descriptions.Item>
             <Descriptions.Item label="收支方向">
-              <Tag color={DIRECTION_META[detail.direction].color}>
-                {DIRECTION_META[detail.direction].label}
+              <Tag color={directionMeta(detail.direction).color}>
+                {directionMeta(detail.direction).label}
               </Tag>
             </Descriptions.Item>
             <Descriptions.Item label="金额">
               <AmountText value={detail.amount} direction={detail.direction} />
             </Descriptions.Item>
             <Descriptions.Item label="分类来源">
-              {CLASSIFY_SOURCE_META[detail.classifySource].label}
+              {classifySourceMeta(detail.classifySource).label}
             </Descriptions.Item>
             <Descriptions.Item label="置信度">{formatPercent(detail.confidence)}</Descriptions.Item>
             <Descriptions.Item label="关联批次">{detail.batchId ?? '-'}</Descriptions.Item>

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Select } from 'antd';
 import { listAccounts } from '@/api/accounts';
 import type { Account } from '@/types/account';
-import { ACCOUNT_TYPE_META } from '@/utils/constants';
+import { accountTypeMeta } from '@/utils/constants';
 
 interface AccountSelectProps {
   value?: number;
@@ -45,7 +45,7 @@ export default function AccountSelect({
 
   const options = accounts.map((account) => ({
     value: account.id,
-    label: `${account.name}（${ACCOUNT_TYPE_META[account.type].label}）`,
+    label: `${account.name}（${accountTypeMeta(account.type).label}）`,
   }));
 
   const mergedOptions = allowAll

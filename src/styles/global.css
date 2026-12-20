@@ -120,3 +120,17 @@ body {
 .chart-card .ant-card-body {
   padding: 16px 12px;
 }
+
+/* AI 消费洞察流式输出光标 */
+.insight-cursor {
+  display: inline-block;
+  margin-left: 2px;
+  color: #1677ff;
+  animation: insight-blink 0.9s steps(2, start) infinite;
+}
+
+@keyframes insight-blink {
+  to {
+    visibility: hidden;
+  }
+}

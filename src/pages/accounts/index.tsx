@@ -18,7 +18,7 @@ import { useEffect, useState } from 'react';
 import { createAccount, deleteAccount, listAccounts, updateAccount } from '@/api/accounts';
 import AmountText from '@/components/AmountText';
 import type { Account, AccountPayload, AccountType } from '@/types/account';
-import { ACCOUNT_TYPE_META, ACCOUNT_TYPE_OPTIONS } from '@/utils/constants';
+import { ACCOUNT_TYPE_OPTIONS, accountTypeMeta } from '@/utils/constants';
 import { formatDateTime } from '@/utils/format';
 
 /** 表单值：契约字段 name/type + 仅展示的 balance/remark */
@@ -105,7 +105,7 @@ export default function AccountsPage() {
       dataIndex: 'type',
       width: 120,
       render: (value: AccountType) => (
-        <Tag color={ACCOUNT_TYPE_META[value].color}>{ACCOUNT_TYPE_META[value].label}</Tag>
+        <Tag color={accountTypeMeta(value).color}>{accountTypeMeta(value).label}</Tag>
       ),
     },
     {

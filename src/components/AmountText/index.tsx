@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { Direction } from '@/types/transaction';
-import { EXPENSE_COLOR, INCOME_COLOR } from '@/utils/constants';
+import { EXPENSE_COLOR, INCOME_COLOR, normalizeDirection } from '@/utils/constants';
 import { formatCurrency } from '@/utils/format';
 
 interface AmountTextProps {
@@ -19,7 +19,7 @@ export default function AmountText({
 }: AmountTextProps) {
   const color =
     colored && direction
-      ? direction === 'INCOME'
+      ? normalizeDirection(direction) === 'INCOME'
         ? INCOME_COLOR
         : EXPENSE_COLOR
       : undefined;

@@ -1,7 +1,7 @@
 export type Direction = 'INCOME' | 'EXPENSE';
 
-/** 分类来源：规则匹配 / 朴素贝叶斯 / 大模型 / 手动修正 */
-export type ClassifySource = 'RULE' | 'NB' | 'LLM' | 'MANUAL';
+/** 分类来源：规则匹配 / 朴素贝叶斯 / 大模型 / 手动修正 / 终极兜底 */
+export type ClassifySource = 'RULE' | 'NB' | 'LLM' | 'MANUAL' | 'DEFAULT';
 
 /** 6.1 交易 */
 export interface Transaction {
@@ -10,7 +10,7 @@ export interface Transaction {
   txnTime: string;
   amount: number;
   direction: Direction;
-  counterparty: string;
+  counterpartyEnc: string;
   summary: string;
   categoryId: number | null;
   categoryName?: string;
